@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <title>Luma Bazaar — Admin</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --bg:#0d1b2a;
+      --bg-alt:#0b1726;
+      --panel:#13233a;
+      --panel-soft:#182b45;
+      --ink:#ffffff;
+      --ink-soft:#c8d1db;
+      --accent:#ffd166;
+      --accent-soft:rgba(255,209,102,.18);
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#ef4444;
+      --border:rgba(255,255,255,.10);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --shadow:0 20px 50px rgba(0,0,0,.65);
+      --field:#0f2036;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#172a3a 0,#0d1b2a 52%,#050816 100%);
+      color:var(--ink);
+      font-family:"Montserrat",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      display:flex;
+    }
+
+    /* -------- LOGIN VIEW -------- */
+
+    .login-shell{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      min-height:100vh;
+      padding:16px;
+    }
+    .login-card{
+      width:100%;
+      max-width:390px;
+      background:linear-gradient(145deg,#020617,#111827);
+      border-radius:22px;
+      padding:22px 22px 18px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .login-logo{
+      width:36px;height:36px;
+      border-radius:14px;
+      background:radial-gradient(circle at 20% 20%,#ffd166 0,#f97316 36%,#ec4899 85%);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:19px;
+      box-shadow:0 0 26px rgba(255,209,102,.45);
+      margin-bottom:8px;
+    }
+    .login-title{font-size:20px;font-weight:700;margin-bottom:2px;}
+    .login-sub{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+    .login-field{
+      margin-bottom:10px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      font-size:12px;
+    }
+    .login-field label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.09em;
+      color:var(--ink-soft);
+    }
+    .login-field input{
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background:#020617;
+      padding:9px 12px;
+      color:var(--ink);
+      outline:none;
+      font-size:13px;
+    }
+    .login-btn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:9px 0;
+      margin-top:6px;
+      background:linear-gradient(135deg,#ffd166,#f97316);
+      color:#111827;
+      font-weight:700;
+      font-size:13px;
+      cursor:pointer;
+      box-shadow:0 16px 36px rgba(0,0,0,.8);
+    }
+    .login-btn:disabled{opacity:.6;cursor:not-allowed;}
+    .login-status{
+      margin-top:8px;
+      font-size:11px;
+      min-height:16px;
+      color:var(--ink-soft);
+    }
+
+    /* -------- APP SHELL -------- */
+
+    .hidden{display:none!important;}
+
+    .shell{
+      display:none;
+      width:100%;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      width:250px;
+      background:linear-gradient(180deg,#050816,#0d1b2a 40%,#050816 100%);
+      border-right:1px solid rgba(255,255,255,.10);
+      padding:18px 18px 22px;
+      display:flex;
+      flex-direction:column;
+      gap:22px;
+    }
+    .sidebar__brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .brand__logo{
+      width:32px;height:32px;
+      border-radius:12px;
+      background:radial-gradient(circle at 20% 20%,#ffd166 0,#f97316 36%,#ec4899 85%);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:17px;
+      box-shadow:0 0 24px rgba(255,209,102,.45);
+    }
+    .brand__text{
+      display:flex;flex-direction:column;font-size:13px;
+    }
+    .brand__title{font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+    .brand__subtitle{font-size:11px;color:var(--ink-soft);opacity:.8;}
+
+    .sidebar__menu{
+      display:flex;flex-direction:column;gap:8px;font-size:13px;
+    }
+    .nav-section-label{
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      font-size:10px;
+      color:var(--ink-soft);
+      opacity:.75;
+      margin-bottom:2px;
+    }
+    .nav-item{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 9px;
+      border-radius:10px;
+      color:var(--ink-soft);
+      cursor:pointer;
+      transition:.18s background,.18s color,.18s transform;
+      user-select:none;
+      font-size:13px;
+    }
+    .nav-item span.icon{
+      width:18px;text-align:center;font-size:14px;opacity:.75;
+    }
+    .nav-item.active{
+      background:linear-gradient(90deg,rgba(255,209,102,.18),rgba(255,209,102,0));
+      color:var(--ink);
+      transform:translateX(2px);
+    }
+    .nav-item:hover{
+      background:rgba(255,255,255,.05);
+    }
+
+    .sidebar__foot{
+      margin-top:auto;
+      font-size:11px;
+      color:var(--ink-soft);
+      opacity:.7;
+    }
+
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      padding:16px 20px 20px;
+      gap:16px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .topbar__title{
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .topbar__title h1{
+      font-size:20px;font-weight:700;
+    }
+    .topbar__title span{
+      font-size:12px;color:var(--ink-soft);
+    }
+    .topbar__user{
+      display:flex;align-items:center;gap:10px;font-size:12px;
+    }
+    .pill{
+      padding:3px 9px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      font-size:11px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    .avatar{
+      width:28px;height:28px;border-radius:999px;
+      background:linear-gradient(135deg,#22c55e,#14b8a6);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:13px;
+    }
+    .btn{
+      border-radius:999px;
+      font-size:11px;
+      padding:6px 11px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(15,32,54,.9);
+      color:var(--ink-soft);
+      cursor:pointer;
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .btn--primary{
+      background:linear-gradient(135deg,#ffd166,#f97316);
+      border:none;
+      color:#111827;
+      font-weight:600;
+      box-shadow:0 10px 28px rgba(0,0,0,.7);
+    }
+
+    .content{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .cards-row{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+    }
+    .card{
+      background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(15,32,54,.9));
+      border-radius:var(--radius-lg);
+      border:1px solid var(--border);
+      padding:10px 12px;
+    }
+    .card h3{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--ink-soft);
+      margin-bottom:4px;
+    }
+    .card .metric{
+      font-size:18px;font-weight:700;
+    }
+    .card .hint{
+      font-size:11px;color:var(--ink-soft);margin-top:2px;
+    }
+
+    .panel{
+      background:linear-gradient(145deg,rgba(10,24,45,.9),#020617);
+      border-radius:var(--radius-lg);
+      border:1px solid var(--border);
+      padding:14px 14px 12px;
+      box-shadow:0 14px 40px rgba(0,0,0,.75);
+    }
+    .panel-header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+    }
+    .panel-title{
+      font-size:13px;font-weight:600;
+    }
+    .panel-sub{
+      font-size:11px;color:var(--ink-soft);
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:10px;
+      margin-top:6px;
+    }
+    .field{
+      display:flex;flex-direction:column;gap:4px;font-size:12px;
+    }
+    .field label{
+      font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);
+    }
+    .field input,
+    .field textarea,
+    .field select{
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(6,18,40,.9);
+      color:var(--ink);
+      padding:7px 9px;
+      font-size:12px;
+      outline:none;
+    }
+    .field textarea{resize:vertical;min-height:60px;}
+
+    .form-footer{
+      display:flex;justify-content:flex-end;margin-top:10px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+    }
+    thead{background:rgba(15,32,54,.96);}
+    th,td{
+      padding:7px 8px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      text-align:left;
+      white-space:nowrap;
+    }
+    th{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--ink-soft);
+    }
+    tbody tr:nth-child(even){background:rgba(255,255,255,.02);}
+    tbody tr:hover{background:rgba(255,255,255,.05);}
+
+    .tag{
+      padding:2px 7px;
+      border-radius:999px;
+      font-size:10px;
+      border:1px solid rgba(255,255,255,.14);
+      display:inline-block;
+    }
+    .tag-live{border-color:#22c55e;color:#bbf7d0;background:rgba(34,197,94,.12);}
+    .tag-upcoming{border-color:#facc15;color:#fef9c3;background:rgba(250,204,21,.10);}
+    .tag-ended{border-color:#64748b;color:#e2e8f0;background:rgba(148,163,184,.10);}
+
+    .pill-role-super{background:var(--accent-soft);color:#fed7aa;border-color:#f97316;}
+    .pill-role-other{background:rgba(15,23,42,.9);}
+
+    .status-msg{
+      font-size:11px;
+      color:var(--ink-soft);
+      min-height:14px;
+      margin-top:4px;
+    }
+
+    @media(max-width:880px){
+      body{flex-direction:column;}
+      .sidebar{flex-direction:row;align-items:center;gap:14px;width:100%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1);}
+      .sidebar__menu{flex-direction:row;overflow-x:auto;}
+      .sidebar__foot{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-logo">L</div>
+      <div class="login-title">Luma Bazaar</div>
+      <div class="login-sub">Sign in with your Luma account to access the bazaar console.</div>
+
+      <div class="login-field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" placeholder="you@luma.ai" autocomplete="username"/>
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+
+      <button id="loginButton" class="login-btn">Sign in</button>
+      <div id="loginStatus" class="login-status"></div>
+    </div>
+  </div>
+
+  <!-- APP SHELL (SINGLE DOMAIN APP) -->
+  <div id="appShell" class="shell">
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__logo">L</div>
+        <div class="brand__text">
+          <span class="brand__title">Luma</span>
+          <span class="brand__subtitle">Bazaar Platform</span>
+        </div>
+      </div>
+
+      <div class="sidebar__menu">
+        <div>
+          <div class="nav-section-label">Main</div>
+          <div id="navDashboard" class="nav-item active"><span class="icon">📊</span><span>Dashboard</span></div>
+        </div>
+        <div>
+          <div class="nav-section-label">Super Admin</div>
+          <div id="navEvents" class="nav-item"><span class="icon">🎫</span><span>Events</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar__foot">
+        Single-domain app • Using same Firebase project as scanner.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar__title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <span id="pageSubtitle">Overview of your bazaar system.</span>
+        </div>
+        <div class="topbar__user">
+          <div class="pill pill-role-super" id="userRolePill">Role: —</div>
+          <div class="avatar" id="userAvatar">?</div>
+          <button class="btn" id="logoutButton">Sign out</button>
+        </div>
+      </div>
+
+      <div id="roleWarning" class="status-msg"></div>
+
+      <section class="content">
+
+        <!-- DASHBOARD SUMMARY (SUPER ADMIN) -->
+        <div id="dashboardSection">
+          <div class="cards-row">
+            <div class="card">
+              <h3>Events Today</h3>
+              <div class="metric" id="metricEvents">—</div>
+              <div class="hint">Live or upcoming events on this date.</div>
+            </div>
+            <div class="card">
+              <h3>Total Vendors</h3>
+              <div class="metric" id="metricVendors">—</div>
+              <div class="hint">Vendors linked across all events.</div>
+            </div>
+            <div class="card">
+              <h3>System Status</h3>
+              <div class="metric">OK</div>
+              <div class="hint">You’re logged in with super admin powers.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EVENTS MANAGEMENT (SUPER ADMIN) -->
+        <div id="eventsSection" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Create Event</div>
+                <div class="panel-sub">Define a new bazaar event. Everything else (vendors/products/POS) will hang from this.</div>
+              </div>
+              <div class="pill">Step 1 • Event Setup</div>
+            </div>
+
+            <form id="eventForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="evName">Name</label>
+                  <input id="evName" type="text" placeholder="Soueast Owners Bazaar" required/>
+                </div>
+                <div class="field">
+                  <label for="evLocation">Location</label>
+                  <input id="evLocation" type="text" placeholder="Cairo Festival City"/>
+                </div>
+                <div class="field">
+                  <label for="evStart">Start Date</label>
+                  <input id="evStart" type="date" required/>
+                </div>
+                <div class="field">
+                  <label for="evEnd">End Date</label>
+                  <input id="evEnd" type="date" required/>
+                </div>
+                <div class="field">
+                  <label for="evCommission">Default Commission %</label>
+                  <input id="evCommission" type="number" step="0.01" min="0" max="1" placeholder="0.10 = 10%"/>
+                </div>
+                <div class="field">
+                  <label for="evReceiptMode">Default Receipt Mode</label>
+                  <select id="evReceiptMode">
+                    <option value="retail_only">Retail only</option>
+                    <option value="all">All orders</option>
+                    <option value="none">No email receipts</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="evCurrency">Currency</label>
+                  <input id="evCurrency" type="text" maxlength="4" placeholder="EGP"/>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:8px;">
+                <label for="evDesc">Description</label>
+                <textarea id="evDesc" placeholder="2-day bazaar for Soueast owners and partner brands."></textarea>
+              </div>
+
+              <div class="form-footer">
+                <button type="submit" class="btn btn--primary">Create Event</button>
+              </div>
+              <div id="eventFormStatus" class="status-msg"></div>
+            </form>
+          </div>
+
+          <div class="panel" style="margin-top:14px;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Events List</div>
+                <div class="panel-sub">High-level view of all events managed through this project.</div>
+              </div>
+            </div>
+
+            <div style="overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Dates</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Commission</th>
+                    <th>Currency</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody">
+                  <tr><td colspan="7">Loading events…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLACEHOLDER FOR NON-SUPER ROLES -->
+        <div id="nonSuperPlaceholder" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Role-specific console coming here</div>
+            </div>
+            <p class="panel-sub">
+              You are logged in, but your role is not <strong>super_admin</strong>.
+              In the next steps we will attach:
+              <br/><br/>
+              • Event Admin view (event overview, vendors, reports)<br/>
+              • Vendor Portal (products, team, orders)<br/>
+              • Cashier POS (fast checkout UI)<br/>
+            </p>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+    // ----- SAME CONFIG AS SCANNER -----
+    const firebaseConfig = {
+      apiKey: "AIzaSyA80bAAGPuyscnTVS-zwrxE9Jp3tPiS1gM",
+      authDomain: "events-339ce.firebaseapp.com",
+      databaseURL: "https://events-339ce-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "events-339ce",
+      storageBucket: "events-339ce.firebasestorage.app",
+      messagingSenderId: "175601544315",
+      appId: "1:175601544315:web:00c94b4affa972b3a286de"
+    };
+
+    const app   = initializeApp(firebaseConfig);
+    const auth  = getAuth(app);
+    const db    = getFirestore(app);
+
+    // ----- DOM REFS -----
+    const loginView     = document.getElementById('loginView');
+    const appShell      = document.getElementById('appShell');
+    const loginEmail    = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginButton   = document.getElementById('loginButton');
+    const loginStatus   = document.getElementById('loginStatus');
+
+    const logoutButton  = document.getElementById('logoutButton');
+    const userRolePill  = document.getElementById('userRolePill');
+    const userAvatar    = document.getElementById('userAvatar');
+    const roleWarning   = document.getElementById('roleWarning');
+
+    const navDashboard  = document.getElementById('navDashboard');
+    const navEvents     = document.getElementById('navEvents');
+
+    const dashboardSection     = document.getElementById('dashboardSection');
+    const eventsSection        = document.getElementById('eventsSection');
+    const nonSuperPlaceholder  = document.getElementById('nonSuperPlaceholder');
+
+    const pageTitle     = document.getElementById('pageTitle');
+    const pageSubtitle  = document.getElementById('pageSubtitle');
+
+    const metricEvents  = document.getElementById('metricEvents');
+    const metricVendors = document.getElementById('metricVendors');
+
+    const eventForm         = document.getElementById('eventForm');
+    const evName            = document.getElementById('evName');
+    const evLocation        = document.getElementById('evLocation');
+    const evStart           = document.getElementById('evStart');
+    const evEnd             = document.getElementById('evEnd');
+    const evCommission      = document.getElementById('evCommission');
+    const evReceiptMode     = document.getElementById('evReceiptMode');
+    const evCurrency        = document.getElementById('evCurrency');
+    const evDesc            = document.getElementById('evDesc');
+    const eventFormStatus   = document.getElementById('eventFormStatus');
+    const eventsTableBody   = document.getElementById('eventsTableBody');
+
+    // ----- UTILITIES -----
+    function firstLetter(name){
+      if(!name) return '?';
+      return name.trim().charAt(0).toUpperCase();
+    }
+
+    function formatDateRange(start, end){
+      if(!start && !end) return '—';
+      const f = d => d.toLocaleDateString(undefined,{day:'2-digit',month:'short'});
+      if(start && end){
+        return `${f(start)} – ${f(end)}`;
+      }
+      if(start) return f(start);
+      return f(end);
+    }
+
+    function statusFromDates(start, end){
+      const now = new Date();
+      if(start && end){
+        if(now < start) return 'upcoming';
+        if(now > end) return 'ended';
+        return 'live';
+      }
+      if(start && now < start) return 'upcoming';
+      if(end && now > end) return 'ended';
+      return 'upcoming';
+    }
+
+    function statusTag(status){
+      const s = (status || '').toLowerCase();
+      if(s === 'live')      return '<span class="tag tag-live">Live</span>';
+      if(s === 'ended')     return '<span class="tag tag-ended">Ended</span>';
+      if(s === 'upcoming')  return '<span class="tag tag-upcoming">Upcoming</span>';
+      return `<span class="tag">${status || '—'}</span>`;
+    }
+
+    function setActiveNav(navId){
+      [navDashboard, navEvents].forEach(el=>{
+        el.classList.toggle('active', el.id === navId);
+      });
+
+      if(navId === 'navDashboard'){
+        dashboardSection.classList.remove('hidden');
+        eventsSection.classList.add('hidden');
+        pageTitle.textContent = 'Dashboard';
+        pageSubtitle.textContent = 'Overview of your bazaar system.';
+      }else{
+        dashboardSection.classList.add('hidden');
+        eventsSection.classList.remove('hidden');
+        pageTitle.textContent = 'Events';
+        pageSubtitle.textContent = 'Manage bazaar events, locations and defaults.';
+      }
+    }
+
+    navDashboard.addEventListener('click', ()=> setActiveNav('navDashboard'));
+    navEvents.addEventListener('click', ()=> setActiveNav('navEvents'));
+
+    // ----- AUTH -----
+    loginButton.addEventListener('click', async () => {
+      loginStatus.textContent = 'Signing in…';
+      loginButton.disabled = true;
+      try{
+        const email = (loginEmail.value || '').trim();
+        const pass  = loginPassword.value;
+        await signInWithEmailAndPassword(auth, email, pass);
+        loginStatus.textContent = '';
+      }catch(err){
+        console.error(err);
+        loginStatus.textContent = '❌ ' + (err?.message || 'Failed to sign in');
+      }finally{
+        loginButton.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if(!user){
+        // back to login
+        loginView.style.display = 'flex';
+        appShell.style.display  = 'none';
+        loginStatus.textContent = '';
+        return;
+      }
+
+      // logged in
+      loginView.style.display = 'none';
+      appShell.style.display  = 'flex';
+
+      // minimal user info – Firestore /users will define the role
+      const email = user.email || '';
+      // We don't fetch the user doc here with Admin SDK because that's backend; on client you’d normally use getDoc.
+      // For now we assume you already have /users/{uid} with "role" field.
+      const uid = user.uid;
+
+      try{
+        // Lightweight fetch of /users/{uid}
+        const { getDoc, doc } = await import("https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js");
+        const userSnap = await getDoc(doc(db, "users", uid));
+        const data = userSnap.exists() ? userSnap.data() : {};
+
+        const role = data.role || 'unknown';
+        const name = data.name || email || 'User';
+
+        userRolePill.textContent = 'Role: ' + role;
+        userRolePill.classList.toggle('pill-role-super', role === 'super_admin');
+        userRolePill.classList.toggle('pill-role-other', role !== 'super_admin');
+        userAvatar.textContent = firstLetter(name);
+
+        if(role !== 'super_admin'){
+          roleWarning.textContent = 'You are logged in, but not as super_admin. Super admin pages are read-only for now. We will attach your dedicated console in the next steps.';
+          dashboardSection.classList.add('hidden');
+          eventsSection.classList.add('hidden');
+          nonSuperPlaceholder.classList.remove('hidden');
+        }else{
+          roleWarning.textContent = '';
+          nonSuperPlaceholder.classList.add('hidden');
+          dashboardSection.classList.remove('hidden');
+          eventsSection.classList.add('hidden');
+          await refreshDashboardMetrics();
+          await loadEvents();
+        }
+
+      }catch(err){
+        console.error('Error loading user role', err);
+        roleWarning.textContent = 'Could not load user role. Check Firestore /users collection.';
+      }
+    });
+
+    // ----- DASHBOARD METRICS (SIMPLE COUNTS FOR NOW) -----
+    async function refreshDashboardMetrics(){
+      try{
+        const eventsSnap = await getDocs(collection(db, "events"));
+        let eventsCount = 0;
+        let todayCount  = 0;
+
+        const today = new Date();
+        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        eventsSnap.forEach(docSnap => {
+          eventsCount++;
+          const d = docSnap.data();
+          const sd = d.startDate && d.startDate.toDate ? d.startDate.toDate() : null;
+          const ed = d.endDate && d.endDate.toDate ? d.endDate.toDate() : null;
+          if(sd && ed){
+            const dayStart = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate());
+            const dayEnd   = new Date(ed.getFullYear(), ed.getMonth(), ed.getDate());
+            if(todayDate >= dayStart && todayDate <= dayEnd) todayCount++;
+          }
+        });
+
+        metricEvents.textContent  = todayCount || '0';
+        metricVendors.textContent = '—'; // we’ll link real vendors count later
+      }catch(err){
+        console.error('Dashboard metrics error', err);
+        metricEvents.textContent  = '—';
+        metricVendors.textContent = '—';
+      }
+    }
+
+    // ----- LOAD EVENTS TABLE -----
+    async function loadEvents(){
+      eventsTableBody.innerHTML = '<tr><td colspan="7">Loading events…</td></tr>';
+      try{
+        const q = query(collection(db, "events"), orderBy("startDate", "asc"));
+        const snap = await getDocs(q);
+        if(snap.empty){
+          eventsTableBody.innerHTML = '<tr><td colspan="7">No events yet. Create your first event above.</td></tr>';
+          return;
+        }
+
+        const rows = [];
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          const id = docSnap.id;
+
+          const name = d.name || 'Untitled event';
+          const location = d.location || '—';
+          const commission = (typeof d.defaultCommissionPct === 'number')
+            ? (d.defaultCommissionPct * 100).toFixed(1) + '%'
+            : '—';
+          const currency = d.currency || '—';
+
+          const sd = d.startDate && d.startDate.toDate ? d.startDate.toDate() : null;
+          const ed = d.endDate && d.endDate.toDate ? d.endDate.toDate() : null;
+          const dateRange = formatDateRange(sd, ed);
+          const status = statusFromDates(sd, ed);
+
+          rows.push(`
+            <tr>
+              <td>${name}</td>
+              <td>${dateRange}</td>
+              <td>${location}</td>
+              <td>${statusTag(status)}</td>
+              <td>${commission}</td>
+              <td>${currency}</td>
+              <td><span class="tag">View</span></td>
+            </tr>
+          `);
+        });
+
+        eventsTableBody.innerHTML = rows.join('');
+      }catch(err){
+        console.error('Error loading events', err);
+        eventsTableBody.innerHTML = '<tr><td colspan="7">Failed to load events. Check console.</td></tr>';
+      }
+    }
+
+    // ----- CREATE EVENT FORM -----
+    eventForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      eventFormStatus.textContent = 'Creating event…';
+
+      try{
+        const name        = (evName.value || '').trim();
+        const location    = (evLocation.value || '').trim();
+        const startStr    = evStart.value;
+        const endStr      = evEnd.value;
+        const desc        = (evDesc.value || '').trim();
+        const comm        = evCommission.value ? Number(evCommission.value) : 0.10;
+        const receiptMode = evReceiptMode.value || 'retail_only';
+        const currency    = (evCurrency.value || 'EGP').trim().toUpperCase();
+
+        const startDate = startStr ? new Date(startStr + 'T00:00:00') : null;
+        const endDate   = endStr   ? new Date(endStr   + 'T23:59:59') : null;
+
+        await addDoc(collection(db, "events"), {
+          name,
+          description: desc,
+          startDate: startDate || null,
+          endDate:   endDate   || null,
+          location,
+          status: "upcoming", // simple initial status; we also compute in UI
+          defaultCommissionPct: comm,
+          defaultReceiptMode: receiptMode,
+          currency,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        eventFormStatus.textContent = '✅ Event created.';
+        evName.value = '';
+        evLocation.value = '';
+        evStart.value = '';
+        evEnd.value   = '';
+        evDesc.value  = '';
+        evCommission.value = '';
+        evCurrency.value   = 'EGP';
+
+        await refreshDashboardMetrics();
+        await loadEvents();
+      }catch(err){
+        console.error('Create event error', err);
+        eventFormStatus.textContent = '❌ Failed to create event: ' + (err?.message || '');
+      }
+    });
+
+  </script>
+</body>
+</html>
